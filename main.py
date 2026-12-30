@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import hashlib
 
 def scan_directory(directory):
     # Validate the directory path and Scans the directory 
@@ -28,6 +29,23 @@ def scan_directory(directory):
 
     # Return the list of discovered files
     return discovered_files
+
+# Generate SHA-256 hash of a file
+def hash_file(file_path, chunk_size = 65536):
+    if chunk_size <= 0:
+        raise ValueError("Chunk size must be greater than zero.")
+    
+    hash_object = hashlib.sha256()
+    
+    with open(file_path, "rb") as f:
+        # Read the file in chunks of 65,536 bytes until EOF
+        while chunk := f.read(chunk_size):
+            # Update the hash object with each chunk 
+            hash_object.update(chunk)
+    
+    # Return the hexadecimal digest
+    return hash_object.hexdigest()
+    
 
 def main():
     while True:
@@ -58,8 +76,11 @@ def main():
     # Display the discovered files
     print(f"\nDiscovered files in '{input_directory}':")
     
+    base_path = Path(input_directory)
     for file in files:
-        print(file)
+        full_file_path = base_path / file
+        file_hash = hash_file(full_file_path)
+        print(f"{file} -> {file_hash}")
         
         
     # Print the number of files discovered
